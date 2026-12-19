@@ -1,0 +1,811 @@
+{
+  "generated_at": "2026-12-19T17:36:37.253216Z",
+  "provider": "groq",
+  "model": "openai/gpt-oss-120b",
+  "targets": [
+    "postman.com",
+    "supabase.com",
+    "vapi.ai"
+  ],
+  "totals": {
+    "pages_attempted": 23,
+    "pages_ok": 17,
+    "chars_scraped": 8476281,
+    "chars_sent": 33773,
+    "token_savings_pct": 99.6,
+    "tokens_in": 11213,
+    "tokens_out": 4457,
+    "llm_calls": 3,
+    "cost_usd": 0.005025,
+    "duration_s": 37.77,
+    "extraction_mode": "llm:groq",
+    "provider": "groq",
+    "model": "openai/gpt-oss-120b"
+  },
+  "profiles": [
+    {
+      "domain": "postman.com",
+      "website": "https://postman.com",
+      "company_name": "Postman",
+      "overview": "Postman is an API platform for building and using APIs. It simplifies each step of the API lifecycle and streamlines collaboration so developers can create better APIs faster.",
+      "target_audience": "Engineers and development teams building, testing, and managing APIs.",
+      "industry": "Developer Tools / API Platform",
+      "hq_location": "San Francisco, CA, USA",
+      "business_model": "Self-serve subscription",
+      "employee_range": "",
+      "products": [
+        "api-discovery",
+        "api-testing",
+        "api-mocking",
+        "api-monitoring",
+        "ci-integration",
+        "performance-testing",
+        "Context Graph",
+        "Fabric"
+      ],
+      "contacts": {
+        "emails": [
+          "info@postman.com",
+          "info-jp@postman.com"
+        ],
+        "role_emails": [
+          "info@postman.com"
+        ],
+        "phone_numbers": [
+          "+1 415 796 6470",
+          "+81-3-6843-3777"
+        ],
+        "linkedin_company_url": "https://www.linkedin.com/company/postman-platform",
+        "contact_page": "https://postman.com/contact"
+      },
+      "leadership": [
+        {
+          "name": "Abhinav Asthana",
+          "role": "CEO and co‑founder",
+          "linkedin_url": null,
+          "evidence_quote": "Abhinav Asthana, Postman's CEO and co‑founder, set out to create a tool that would simplify the API testing process.",
+          "source_url": "https://postman.com/company/about-postman",
+          "evidence": {
+            "url": "https://postman.com/company/about-postman",
+            "quote": "Abhinav Asthana, Postman's CEO and co‑founder, set out to create a tool that would simplify the API testing process.",
+            "verified": true
+          },
+          "confidence": 0.7,
+          "linkedin_source": null
+        },
+        {
+          "name": "Ankit Sobti",
+          "role": "Co‑founder",
+          "linkedin_url": null,
+          "evidence_quote": "Abhinav recruited two of his former colleagues, Ankit Sobti and Abhijit Kane, to help him create Postman, Inc.",
+          "source_url": "https://postman.com/company/about-postman",
+          "evidence": {
+            "url": "https://postman.com/company/about-postman",
+            "quote": "Abhinav recruited two of his former colleagues, Ankit Sobti and Abhijit Kane, to help him create Postman, Inc.",
+            "verified": true
+          },
+          "confidence": 0.85,
+          "linkedin_source": null
+        },
+        {
+          "name": "Abhijit Kane",
+          "role": "Co‑founder",
+          "linkedin_url": null,
+          "evidence_quote": "Abhinav recruited two of his former colleagues, Ankit Sobti and Abhijit Kane, to help him create Postman, Inc.",
+          "source_url": "https://postman.com/company/about-postman",
+          "evidence": {
+            "url": "https://postman.com/company/about-postman",
+            "quote": "Abhinav recruited two of his former colleagues, Ankit Sobti and Abhijit Kane, to help him create Postman, Inc.",
+            "verified": true
+          },
+          "confidence": 0.85,
+          "linkedin_source": null
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://postman.com/company/about-postman",
+          "quote": "Postman is an API platform for building and using APIs.",
+          "verified": true
+        },
+        {
+          "url": "https://postman.com/company/about-postman",
+          "quote": "Postman simplifies each step of the API lifecycle and streamlines collaboration so you can create better APIs—faster.",
+          "verified": true
+        },
+        {
+          "url": "https://postman.com",
+          "quote": "Develop, test, manage, and distribute APIs and services. Built for engineers.",
+          "verified": true
+        },
+        {
+          "url": "https://postman.com/contact",
+          "quote": "[info@postman.com](mailto:info@postman.com)",
+          "verified": true
+        },
+        {
+          "url": "https://postman.com/contact",
+          "quote": "[info-jp@postman.com](mailto:info-jp@postman.com)",
+          "verified": true
+        }
+      ],
+      "confidence": 0.941,
+      "confidence_breakdown": {
+        "overview": 0.19,
+        "target_audience": 0.142,
+        "industry": 0.076,
+        "business_model": 0.067,
+        "hq_location": 0.076,
+        "contacts": 0.12,
+        "leadership": 0.12,
+        "linkedin_company_url": 0.05,
+        "evidence_verified": 0.1
+      },
+      "sources": [
+        {
+          "url": "https://postman.com",
+          "title": "API engineering for your agents",
+          "role": "homepage",
+          "via": "cache",
+          "status": 200,
+          "chars_raw": 457486,
+          "chars_clean": 2965,
+          "est_tokens": 646,
+          "elapsed_ms": 0,
+          "score": 0.0,
+          "ok": true,
+          "error": null
+        },
+        {
+          "url": "https://postman.com/company/about-postman",
+          "title": "About Postman",
+          "role": "about",
+          "via": "cache",
+          "status": 200,
+          "chars_raw": 336368,
+          "chars_clean": 3632,
+          "est_tokens": 862,
+          "elapsed_ms": 0,
+          "score": 0.0,
+          "ok": true,
+          "error": null
+        },
+        {
+          "url": "https://postman.com/company/contact-us",
+          "title": "Contact Us | Postman",
+          "role": "about",
+          "via": "cache",
+          "status": 200,
+          "chars_raw": 315064,
+          "chars_clean": 940,
+          "est_tokens": 285,
+          "elapsed_ms": 0,
+          "score": 0.0,
+          "ok": true,
+          "error": null
+        },
+        {
+          "url": "https://postman.com/pricing",
+          "title": "Plans & Pricing | Postman API Platform",
+          "role": "pricing",
+          "via": "cache",
+          "status": 200,
+          "chars_raw": 1211801,
+          "chars_clean": 274,
+          "est_tokens": 69,
+          "elapsed_ms": 0,
+          "score": 0.0,
+          "ok": true,
+          "error": null
+        },
+        {
+          "url": "https://postman.com/team",
+          "title": "Plans & Pricing | Postman API Platform",
+          "role": "team",
+          "via": "cache",
+          "status": 200,
+          "chars_raw": 1158806,
+          "chars_clean": 274,
+          "est_tokens": 69,
+          "elapsed_ms": 0,
+          "score": 0.0,
+          "ok": true,
+          "error": null
+        },
+        {
+          "url": "https://postman.com/contact",
+          "title": "Contact Us | Postman",
+          "role": "contact",
+          "via": "cache",
+          "status": 200,
+          "chars_raw": 268492,
+          "chars_clean": 940,
+          "est_tokens": 285,
+          "elapsed_ms": 0,
+          "score": 0.0,
+          "ok": true,
+          "error": null
+        }
+      ],
+      "metrics": {
+        "pages_attempted": 6,
+        "pages_ok": 6,
+        "chars_scraped": 3748017,
+        "chars_sent": 9583,
+        "token_savings_pct": 99.7,
+        "tokens_in": 3545,
+        "tokens_out": 1264,
+        "llm_calls": 1,
+        "cost_usd": 0.00148,
+        "duration_s": 10.87,
+        "extraction_mode": "llm:groq",
+        "provider": "groq",
+        "model": "openai/gpt-oss-120b"
+      },
+      "trace": [
+        {
+          "step": "fetch_homepage",
+          "detail": "2965 chars via cache",
+          "duration_ms": 1598,
+          "ok": true
+        },
+        {
+          "step": "discover",
+          "detail": "5 candidates (0 from sitemap), 3 selected",
+          "duration_ms": 4146,
+          "ok": true
+        },
+        {
+          "step": "fetch_candidates",
+          "detail": "3 pages kept",
+          "duration_ms": 1335,
+          "ok": true
+        },
+        {
+          "step": "gap_fill",
+          "detail": "2 probes, roles still missing: none",
+          "duration_ms": 1334,
+          "ok": true
+        },
+        {
+          "step": "signals",
+          "detail": "4 emails, 1 company LinkedIn URLs, 2 phones",
+          "duration_ms": 201,
+          "ok": true
+        },
+        {
+          "step": "extract",
+          "detail": "llm:groq, 9583 chars sent, 1 LLM call(s), +2 field(s) backfilled",
+          "duration_ms": 2221,
+          "ok": true
+        },
+        {
+          "step": "verify",
+          "detail": "5/5 quotes verified, confidence 0.94",
+          "duration_ms": 21,
+          "ok": true
+        }
+      ],
+      "warnings": [
+        "backfilled from deterministic signals: fields: industry, business_model"
+      ],
+      "fetched_at": "2026-12-19T17:35:59.492360Z",
+      "ok": true
+    },
+    {
+      "domain": "supabase.com",
+      "website": "https://supabase.com",
+      "company_name": "Supabase",
+      "overview": "Supabase offers an open‑source platform that provides a full Postgres database with built‑in authentication, realtime APIs, edge functions, storage and vector search. It is aimed at developers and product teams building web, mobile and AI applications.",
+      "target_audience": "Developers and product teams building web, mobile, and AI applications who need a scalable backend with database, auth, realtime and serverless functions.",
+      "industry": "Database / Backend Infrastructure",
+      "hq_location": "Singapore, SG",
+      "business_model": "Open source with paid cloud plans",
+      "employee_range": "350+",
+      "products": [
+        "Postgres Database",
+        "Authentication",
+        "Edge Functions",
+        "Storage",
+        "Realtime",
+        "Vector",
+        "Data APIs"
+      ],
+      "contacts": {
+        "emails": [
+          "privacy@supabase.com",
+          "abuse@supabase.com",
+          "security@supabase.com",
+          "legal@supabase.com",
+          "help-events@supabase.com"
+        ],
+        "role_emails": [
+          "privacy@supabase.com",
+          "abuse@supabase.com",
+          "security@supabase.com",
+          "legal@supabase.com"
+        ],
+        "phone_numbers": [],
+        "linkedin_company_url": "https://www.linkedin.com/company/supabase",
+        "contact_page": "https://supabase.com/contact-us"
+      },
+      "leadership": [
+        {
+          "name": "Tracy Lane",
+          "role": "General Counsel",
+          "linkedin_url": null,
+          "evidence_quote": "Tracy Lane, General Counsel of Supabase, Inc., serves in that role.",
+          "source_url": "https://supabase.com/contact-us",
+          "evidence": {
+            "url": "https://supabase.com/contact-us",
+            "quote": "Tracy Lane, General Counsel of Supabase, Inc., serves in that role.",
+            "verified": true
+          },
+          "confidence": 0.85,
+          "linkedin_source": null
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://supabase.com",
+          "quote": "Every project is a full Postgres database, the world's most trusted relational database.",
+          "verified": false
+        },
+        {
+          "url": "https://supabase.com",
+          "quote": "Add user sign ups and logins, securing your data with Row Level Security.",
+          "verified": false
+        },
+        {
+          "url": "https://supabase.com/company",
+          "quote": "10,000,000+ Registered developers",
+          "verified": true
+        },
+        {
+          "url": "https://supabase.com/contact-us",
+          "quote": "privacy@supabase.com",
+          "verified": true
+        },
+        {
+          "url": "https://supabase.com/contact-us",
+          "quote": "abuse@supabase.com",
+          "verified": true
+        },
+        {
+          "url": "https://supabase.com/contact-us",
+          "quote": "security@supabase.com",
+          "verified": true
+        }
+      ],
+      "confidence": 0.813,
+      "confidence_breakdown": {
+        "overview": 0.184,
+        "target_audience": 0.138,
+        "industry": 0.074,
+        "business_model": 0.064,
+        "hq_location": 0.074,
+        "contacts": 0.12,
+        "leadership": 0.042,
+        "linkedin_company_url": 0.05,
+        "evidence_verified": 0.067
+      },
+      "sources": [
+        {
+          "url": "https://supabase.com",
+          "title": "Supabase | The Postgres Development Platform",
+          "role": "homepage",
+          "via": "cache",
+          "status": 200,
+          "chars_raw": 1126598,
+          "chars_clean": 3674,
+          "est_tokens": 867,
+          "elapsed_ms": 0,
+          "score": 0.0,
+          "ok": true,
+          "error": null
+        },
+        {
+          "url": "https://supabase.com/company",
+          "title": "One of the world's fastest-growing open source communities | Supabase",
+          "role": "about",
+          "via": "cache",
+          "status": 200,
+          "chars_raw": 227070,
+          "chars_clean": 2063,
+          "est_tokens": 557,
+          "elapsed_ms": 0,
+          "score": 0.0,
+          "ok": true,
+          "error": null
+        },
+        {
+          "url": "https://supabase.com/contact-us",
+          "title": "Contact Us | Supabase",
+          "role": "contact",
+          "via": "cache",
+          "status": 200,
+          "chars_raw": 113249,
+          "chars_clean": 1520,
+          "est_tokens": 339,
+          "elapsed_ms": 0,
+          "score": 0.0,
+          "ok": true,
+          "error": null
+        },
+        {
+          "url": "https://supabase.com/pricing",
+          "title": "Pricing & Fees | Supabase",
+          "role": "pricing",
+          "via": "cache",
+          "status": 200,
+          "chars_raw": 433720,
+          "chars_clean": 18751,
+          "est_tokens": 4713,
+          "elapsed_ms": 0,
+          "score": 0.0,
+          "ok": true,
+          "error": null
+        },
+        {
+          "url": "https://supabase.com/contact/sales",
+          "title": "Contact Sales & Request a Demo | Supabase",
+          "role": "contact",
+          "via": "cache",
+          "status": 200,
+          "chars_raw": 136536,
+          "chars_clean": 359,
+          "est_tokens": 77,
+          "elapsed_ms": 0,
+          "score": 0.0,
+          "ok": true,
+          "error": null
+        },
+        {
+          "url": "https://supabase.com/careers",
+          "title": "Careers | Supabase",
+          "role": "other",
+          "via": "cache",
+          "status": 200,
+          "chars_raw": 1568473,
+          "chars_clean": 13540,
+          "est_tokens": 4466,
+          "elapsed_ms": 0,
+          "score": 0.0,
+          "ok": true,
+          "error": null
+        }
+      ],
+      "metrics": {
+        "pages_attempted": 6,
+        "pages_ok": 6,
+        "chars_scraped": 3605646,
+        "chars_sent": 12091,
+        "token_savings_pct": 99.7,
+        "tokens_in": 4182,
+        "tokens_out": 1805,
+        "llm_calls": 1,
+        "cost_usd": 0.001981,
+        "duration_s": 5.1,
+        "extraction_mode": "llm:groq",
+        "provider": "groq",
+        "model": "openai/gpt-oss-120b"
+      },
+      "trace": [
+        {
+          "step": "fetch_homepage",
+          "detail": "3674 chars via cache",
+          "duration_ms": 779,
+          "ok": true
+        },
+        {
+          "step": "discover",
+          "detail": "12 candidates (0 from sitemap), 5 selected",
+          "duration_ms": 185,
+          "ok": true
+        },
+        {
+          "step": "fetch_candidates",
+          "detail": "5 pages kept",
+          "duration_ms": 1075,
+          "ok": true
+        },
+        {
+          "step": "signals",
+          "detail": "5 emails, 1 company LinkedIn URLs, 0 phones",
+          "duration_ms": 148,
+          "ok": true
+        },
+        {
+          "step": "extract",
+          "detail": "llm:groq, 12091 chars sent, 1 LLM call(s), +3 field(s) backfilled",
+          "duration_ms": 2878,
+          "ok": true
+        },
+        {
+          "step": "verify",
+          "detail": "4/6 quotes verified, confidence 0.81",
+          "duration_ms": 9,
+          "ok": true
+        }
+      ],
+      "warnings": [
+        "backfilled from deterministic signals: fields: industry, business_model, employee_range",
+        "2 of 6 evidence quotes were not matched verbatim"
+      ],
+      "fetched_at": "2026-12-19T17:36:10.364884Z",
+      "ok": true
+    },
+    {
+      "domain": "vapi.ai",
+      "website": "https://vapi.ai",
+      "company_name": "Vapi",
+      "overview": "Vapi provides a platform to build, test, and deploy voice AI agents that handle calls, integrate with enterprise systems, and improve customer experience. It serves enterprises and developers needing scalable, secure voice automation.",
+      "target_audience": "Enterprises and developer teams building voice AI agents for contact centers and customer service.",
+      "industry": "Voice AI / Conversational AI",
+      "hq_location": "",
+      "business_model": "Sales-led B2B (demo / custom pricing)",
+      "employee_range": "",
+      "products": [],
+      "contacts": {
+        "emails": [],
+        "role_emails": [],
+        "phone_numbers": [],
+        "linkedin_company_url": "https://www.linkedin.com/company/vapi-ai",
+        "contact_page": "https://vapi.ai/custom-agents/contact-update-agent"
+      },
+      "leadership": [],
+      "evidence": [
+        {
+          "url": "https://vapi.ai",
+          "quote": "Configure everything from voice and conversation flow, to telephony and integrations. Vapi handles the infrastructure so you can go from prompt to production fast.",
+          "verified": true
+        },
+        {
+          "url": "https://vapi.ai/solutions/contact-center",
+          "quote": "Build voice agents that resolve more and deflect less",
+          "verified": true
+        },
+        {
+          "url": "https://vapi.ai",
+          "quote": "[1-844-HEY-VAPI](tel:+18444398274)",
+          "verified": true
+        },
+        {
+          "url": "https://vapi.ai",
+          "quote": "Built for Enterprises",
+          "verified": true
+        }
+      ],
+      "confidence": 0.5,
+      "confidence_breakdown": {
+        "overview": 0.14,
+        "target_audience": 0.105,
+        "industry": 0.056,
+        "business_model": 0.049,
+        "linkedin_company_url": 0.05,
+        "evidence_verified": 0.1
+      },
+      "sources": [
+        {
+          "url": "https://vapi.ai",
+          "title": "Vapi - Build Advanced Voice AI Agents",
+          "role": "homepage",
+          "via": "cache",
+          "status": 200,
+          "chars_raw": 222543,
+          "chars_clean": 2316,
+          "est_tokens": 491,
+          "elapsed_ms": 0,
+          "score": 0.0,
+          "ok": true,
+          "error": null
+        },
+        {
+          "url": "https://vapi.ai/pricing",
+          "title": "Vapi - Build Advanced Voice AI Agents",
+          "role": "pricing",
+          "via": "cache",
+          "status": 200,
+          "chars_raw": 217176,
+          "chars_clean": 3862,
+          "est_tokens": 944,
+          "elapsed_ms": 0,
+          "score": 0.0,
+          "ok": true,
+          "error": null
+        },
+        {
+          "url": "https://vapi.ai/custom-agents/contact-update-agent",
+          "title": "Vapi - Build Advanced Voice AI Agents",
+          "role": "contact",
+          "via": "cache",
+          "status": 200,
+          "chars_raw": 115402,
+          "chars_clean": 1831,
+          "est_tokens": 309,
+          "elapsed_ms": 0,
+          "score": 0.0,
+          "ok": true,
+          "error": null
+        },
+        {
+          "url": "https://vapi.ai/solutions/contact-center",
+          "title": "Contact Center | Vapi",
+          "role": "contact",
+          "via": "cache",
+          "status": 200,
+          "chars_raw": 316355,
+          "chars_clean": 7774,
+          "est_tokens": 1574,
+          "elapsed_ms": 0,
+          "score": 0.0,
+          "ok": true,
+          "error": null
+        },
+        {
+          "url": "https://vapi.ai/sales",
+          "title": "Vapi - Build Advanced Voice AI Agents",
+          "role": "other",
+          "via": "cache",
+          "status": 200,
+          "chars_raw": 251142,
+          "chars_clean": 358,
+          "est_tokens": 85,
+          "elapsed_ms": 0,
+          "score": 0.0,
+          "ok": true,
+          "error": null
+        },
+        {
+          "url": "https://vapi.ai/about",
+          "title": "",
+          "role": "about",
+          "via": "http",
+          "status": 404,
+          "chars_raw": 0,
+          "chars_clean": 0,
+          "est_tokens": 0,
+          "elapsed_ms": 148,
+          "score": 0.0,
+          "ok": false,
+          "error": "HTTP 404"
+        },
+        {
+          "url": "https://vapi.ai/team",
+          "title": "",
+          "role": "team",
+          "via": "http",
+          "status": 404,
+          "chars_raw": 0,
+          "chars_clean": 0,
+          "est_tokens": 0,
+          "elapsed_ms": 49,
+          "score": 0.0,
+          "ok": false,
+          "error": "HTTP 404"
+        },
+        {
+          "url": "https://vapi.ai/leadership",
+          "title": "",
+          "role": "team",
+          "via": "http",
+          "status": 404,
+          "chars_raw": 0,
+          "chars_clean": 0,
+          "est_tokens": 0,
+          "elapsed_ms": 54,
+          "score": 0.0,
+          "ok": false,
+          "error": "HTTP 404"
+        },
+        {
+          "url": "https://vapi.ai/our-team",
+          "title": "",
+          "role": "team",
+          "via": "http",
+          "status": 404,
+          "chars_raw": 0,
+          "chars_clean": 0,
+          "est_tokens": 0,
+          "elapsed_ms": 50,
+          "score": 0.0,
+          "ok": false,
+          "error": "HTTP 404"
+        },
+        {
+          "url": "https://vapi.ai/company",
+          "title": "",
+          "role": "about",
+          "via": "http",
+          "status": 404,
+          "chars_raw": 0,
+          "chars_clean": 0,
+          "est_tokens": 0,
+          "elapsed_ms": 54,
+          "score": 0.0,
+          "ok": false,
+          "error": "HTTP 404"
+        },
+        {
+          "url": "https://vapi.ai/about-us",
+          "title": "",
+          "role": "about",
+          "via": "http",
+          "status": 404,
+          "chars_raw": 0,
+          "chars_clean": 0,
+          "est_tokens": 0,
+          "elapsed_ms": 91,
+          "score": 0.0,
+          "ok": false,
+          "error": "HTTP 404"
+        }
+      ],
+      "metrics": {
+        "pages_attempted": 11,
+        "pages_ok": 5,
+        "chars_scraped": 1122618,
+        "chars_sent": 12099,
+        "token_savings_pct": 98.9,
+        "tokens_in": 3486,
+        "tokens_out": 1388,
+        "llm_calls": 1,
+        "cost_usd": 0.001564,
+        "duration_s": 21.8,
+        "extraction_mode": "llm:groq",
+        "provider": "groq",
+        "model": "openai/gpt-oss-120b"
+      },
+      "trace": [
+        {
+          "step": "fetch_homepage",
+          "detail": "2316 chars via cache",
+          "duration_ms": 545,
+          "ok": true
+        },
+        {
+          "step": "discover",
+          "detail": "20 candidates (19 from sitemap), 4 selected",
+          "duration_ms": 2806,
+          "ok": true
+        },
+        {
+          "step": "fetch_candidates",
+          "detail": "4 pages kept",
+          "duration_ms": 379,
+          "ok": true
+        },
+        {
+          "step": "gap_fill",
+          "detail": "6 probes, roles still missing: team, about",
+          "duration_ms": 451,
+          "ok": true
+        },
+        {
+          "step": "signals",
+          "detail": "0 emails, 1 company LinkedIn URLs, 0 phones",
+          "duration_ms": 62,
+          "ok": true
+        },
+        {
+          "step": "extract",
+          "detail": "llm:groq, 12099 chars sent, 1 LLM call(s), +2 field(s) backfilled",
+          "duration_ms": 17542,
+          "ok": true
+        },
+        {
+          "step": "verify",
+          "detail": "4/4 quotes verified, confidence 0.50",
+          "duration_ms": 3,
+          "ok": true
+        }
+      ],
+      "warnings": [
+        "no page found for: team, about",
+        "backfilled from deterministic signals: fields: industry, business_model"
+      ],
+      "fetched_at": "2026-12-19T17:36:15.464054Z",
+      "ok": true
+    }
+  ]
+}

@@ -1,0 +1,74 @@
+{
+  "domain": "supabase.com",
+  "note": "Hand-authored offline snapshot used by --offline / CI. Run without --offline for live data.",
+  "captured_at": "2026-12-01",
+  "pages": [
+    {
+      "url": "https://supabase.com/",
+      "title": "Supabase | The Open Source Firebase Alternative",
+      "description": "Supabase is the open source Postgres development platform. It gives developers a Postgres database, authentication, instant APIs, Edge Functions, Realtime, Storage, and Vector embeddings.",
+      "role": "homepage",
+      "via": "fixture",
+      "jsonld": [
+        {
+          "@type": "Organization",
+          "name": "Supabase",
+          "legalName": "Supabase Inc.",
+          "url": "https://supabase.com/",
+          "foundingDate": "2020",
+          "numberOfEmployees": { "@type": "QuantitativeValue", "value": 100 },
+          "address": {
+            "@type": "PostalAddress",
+            "addressLocality": "San Francisco",
+            "addressRegion": "CA",
+            "addressCountry": "US"
+          },
+          "sameAs": [
+            "https://www.linkedin.com/company/supabase",
+            "https://twitter.com/supabase",
+            "https://github.com/supabase"
+          ],
+          "founder": [
+            { "@type": "Person", "name": "Paul Copplestone" },
+            { "@type": "Person", "name": "Anthony Wilson" },
+            { "@type": "Person", "name": "Qiao Han" },
+            { "@type": "Person", "name": "Joshen Lim" }
+          ]
+        }
+      ],
+      "markdown": "# Supabase\n\nSupabase is the open source Postgres development platform. It gives developers a Postgres database, authentication, instant APIs, Edge Functions, Realtime, Storage, and Vector embeddings.\n\nSupabase is built for developers and product teams who want a production-grade backend without managing infrastructure.\n\nSupabase is headquartered in San Francisco, California, with a fully remote team of 100+ employees in more than 30 countries.\n\n## Postgres Database\n\nEvery project is a full Postgres database, with the tools you already know and a table editor for the rest of your team.\n\n## Authentication\n\nAdd sign-in with email, phone, OAuth providers, and magic links in a few lines of code.\n\n## Edge Functions\n\nDeploy serverless TypeScript functions at the edge, close to your users.\n\n## Realtime\n\nStream database changes to your clients over WebSockets with Postgres change data capture.\n\n## Storage\n\nStore and serve large files with fine-grained access policies and CDN delivery.\n\n## Vector Embeddings\n\nStore embeddings in Postgres with pgvector and build AI features next to your application data.\n"
+    },
+    {
+      "url": "https://supabase.com/about",
+      "title": "About | Supabase",
+      "description": "Supabase was founded in 2020 to give developers the Firebase experience on top of open source Postgres.",
+      "role": "about",
+      "via": "fixture",
+      "markdown": "# About Supabase\n\nSupabase was founded in 2020 by Paul Copplestone, Anthony Wilson, Qiao Han, and Joshen Lim. The team had built and scaled backend platforms before, and wanted the same developer experience on top of open source Postgres.\n\nSupabase is an open source company: the platform is developed in public on GitHub, and the hosted cloud is the commercial product.\n\nSupabase is headquartered in San Francisco, California, and the team works remotely across more than 30 countries.\n\n### Our values\n\nShip small, ship often. Build in the open. Default to Postgres.\n\n### Backed by\n\nSupabase has raised funding from Accel, Coatue, Felicis, and Y Combinator.\n"
+    },
+    {
+      "url": "https://supabase.com/company/team",
+      "title": "Team | Supabase",
+      "description": "The co-founders and team behind Supabase.",
+      "role": "team",
+      "via": "fixture",
+      "markdown": "# Supabase Team\n\nSupabase is led by its co-founders and a small group of engineers and developer advocates.\n\n## Founders\n\nPaul Copplestone, Co-founder and Chief Executive Officer\n\nAnthony Wilson, Co-founder and Chief Technology Officer\n\nQiao Han, Co-founder\n\nJoshen Lim, Co-founder\n\n### On LinkedIn\n\nPaul Copplestone - https://www.linkedin.com/in/paulcopplestone\n\nAnthony Wilson - https://www.linkedin.com/in/anthonywilson\n\nQiao Han - https://www.linkedin.com/in/qiaohan\n\nJoshen Lim - https://www.linkedin.com/in/joshenlim\n"
+    },
+    {
+      "url": "https://supabase.com/contact",
+      "title": "Contact | Supabase",
+      "description": "Contact Supabase support, sales, and security teams.",
+      "role": "contact",
+      "via": "fixture",
+      "markdown": "# Contact Supabase\n\nNeed help with your project? Email support@supabase.com and the support team will get back to you.\n\nSales and enterprise enquiries: sales@supabase.com\n\nSecurity reports: security@supabase.com\n\nPrivacy requests: privacy@supabase.com\n\nSupabase Inc.\n\nSan Francisco, CA 94107\n\nUnited States\n\nPhone: +1 (415) 555-0188\n\n### Find us online\n\nLinkedIn: https://www.linkedin.com/company/supabase\n\nGitHub: https://github.com/supabase\n"
+    },
+    {
+      "url": "https://supabase.com/pricing",
+      "title": "Pricing | Supabase",
+      "description": "Compare the Free, Pro, Team, and Enterprise plans.",
+      "role": "pricing",
+      "via": "fixture",
+      "markdown": "# Supabase Pricing\n\nStart for free on the Free plan, then upgrade as you grow. Every plan includes the full Postgres database.\n\n## Free\n\nFree forever for side projects: 500 MB database, 50,000 monthly active users.\n\n## Pro\n\n$25 per month, including $10 of compute credits and daily backups.\n\n## Team\n\n$599 per month, with SSO and priority support.\n\n## Enterprise\n\nCustom pricing with a dedicated support team and a 99.99% SLA. Contact sales to talk to an engineer.\n"
+    }
+  ]
+}

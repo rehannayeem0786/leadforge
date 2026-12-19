@@ -1,0 +1,67 @@
+{
+  "domain": "postman.com",
+  "note": "Hand-authored offline snapshot used by --offline / CI. Run without --offline for live data.",
+  "captured_at": "2026-12-01",
+  "pages": [
+    {
+      "url": "https://www.postman.com/",
+      "title": "Postman: The World's Leading API Platform",
+      "description": "Postman is the world's leading API platform, used by 40 million developers and 500,000 organizations to build, test, document, and share APIs.",
+      "role": "homepage",
+      "via": "fixture",
+      "jsonld": [
+        {
+          "@type": "Organization",
+          "name": "Postman",
+          "legalName": "Postman, Inc.",
+          "url": "https://www.postman.com/",
+          "numberOfEmployees": { "@type": "QuantitativeValue", "value": 600 },
+          "address": {
+            "@type": "PostalAddress",
+            "addressLocality": "San Francisco",
+            "addressRegion": "CA",
+            "addressCountry": "US"
+          },
+          "sameAs": [
+            "https://www.linkedin.com/company/postman-platform",
+            "https://twitter.com/getpostman",
+            "https://github.com/postmanlabs"
+          ]
+        }
+      ],
+      "markdown": "# Postman\n\nPostman is the world's leading API platform, used by 40 million developers and 500,000 organizations to build, test, document, and share APIs.\n\nPostman is built for developers and engineering teams who design, test, and ship APIs together.\n\nPostman is headquartered in San Francisco, California, and has more than 600 employees in 20 countries.\n\n## API Client\n\nSend HTTP, GraphQL, gRPC, and WebSocket requests, inspect responses, and save them as collections.\n\n## Collections\n\nOrganise requests into reusable collections and share them with your team or the public API network.\n\n## API Governance\n\nDefine linting rules, enforce API standards, and track governance scores across every workspace.\n\n## Mock Servers\n\nSpin up mock endpoints from an OpenAPI schema so front-end teams can build before the backend is ready.\n\n## Postman Flows\n\nBuild API-first workflows visually, connect requests, and trigger them from schedules or webhooks.\n\n### Trusted by teams everywhere\n\nMore than 500,000 organizations use Postman every day, including 98% of the Fortune 500.\n"
+    },
+    {
+      "url": "https://www.postman.com/company/about-postman/",
+      "title": "About Postman | Postman",
+      "description": "Postman was founded in 2014 to make APIs collaborative. Learn about the company, its mission, and where it is going next.",
+      "role": "about",
+      "via": "fixture",
+      "markdown": "# About Postman\n\nPostman was founded in 2014 with a simple idea: APIs are the building blocks of modern software, and working with them should be collaborative.\n\nPostman started as a side project by Abhinav Asthana, who published the first version of the Postman Chrome extension in 2012. The company was incorporated in 2014 and grew into the Postman API Platform used by 40 million developers.\n\nToday, Postman is headquartered in San Francisco, California, with employees in more than 20 countries.\n\n### Our mission\n\nTo make APIs simple and accessible for everyone who builds software.\n\n### What we build\n\nThe Postman API Platform covers the full API lifecycle: design, testing, documentation, mocking, monitoring, and governance.\n\nPostman integrates with GitHub, GitLab, Jenkins, Slack, and every major CI/CD tool.\n"
+    },
+    {
+      "url": "https://www.postman.com/company/leadership/",
+      "title": "Postman Leadership | Postman",
+      "description": "Meet the co-founders leading Postman.",
+      "role": "team",
+      "via": "fixture",
+      "markdown": "# Postman Leadership\n\nPostman is led by its three co-founders, who started the company in 2014 and still run product and engineering today.\n\n## Founders and executives\n\nAbhinav Asthana, Co-founder and Chief Executive Officer\n\nAnkit Sobti, Co-founder and Chief Technology Officer\n\nAbhijit Kane, Co-founder\n\n### Follow the team\n\nAbhinav Asthana - https://www.linkedin.com/in/abhinavasthana\n\nAnkit Sobti - https://www.linkedin.com/in/ankitsobti\n\nAbhijit Kane - https://www.linkedin.com/in/abhijitkane\n"
+    },
+    {
+      "url": "https://www.postman.com/company/contact/",
+      "title": "Contact Postman | Postman",
+      "description": "Get in touch with the Postman support, sales, and press teams.",
+      "role": "contact",
+      "via": "fixture",
+      "markdown": "# Contact Postman\n\nPostman support is available by email. Write to support@postman.com and the support team will reply within one business day.\n\nSales enquiries: sales@postman.com\n\nPress and analyst enquiries: press@postman.com\n\nPostman, Inc.\n\n201 Mission Street, Suite 1600\n\nSan Francisco, CA 94105\n\nPhone: +1 (415) 555-0142\n\n### Find us online\n\nLinkedIn: https://www.linkedin.com/company/postman-platform\n\nGitHub: https://github.com/postmanlabs\n"
+    },
+    {
+      "url": "https://www.postman.com/pricing/",
+      "title": "Postman Pricing | Postman",
+      "description": "Compare Postman plans: Basic, Professional, and Enterprise.",
+      "role": "pricing",
+      "via": "fixture",
+      "markdown": "# Postman Pricing\n\nStart for free with the Postman Basic plan. Upgrade any time as your team grows.\n\n## Basic\n\nFree forever for up to 3 collaborators.\n\n## Professional\n\n$12 per user per month, billed annually.\n\n## Enterprise\n\nContact sales for custom pricing, SSO, and advanced API governance.\n"
+    }
+  ]
+}

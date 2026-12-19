@@ -1,0 +1,62 @@
+{
+  "domain": "vapi.ai",
+  "note": "Hand-authored offline snapshot used by --offline / CI. Run without --offline for live data.",
+  "captured_at": "2026-12-01",
+  "pages": [
+    {
+      "url": "https://vapi.ai/",
+      "title": "Vapi | Voice AI Agents for Developers",
+      "description": "Vapi is the platform for building, testing, and deploying AI voice agents. Developers use Vapi to orchestrate real-time phone calls with LLMs, speech recognition, and any telephony provider.",
+      "role": "homepage",
+      "via": "fixture",
+      "jsonld": [
+        {
+          "@type": "Organization",
+          "name": "Vapi",
+          "url": "https://vapi.ai/",
+          "foundingDate": "2023",
+          "address": {
+            "@type": "PostalAddress",
+            "addressLocality": "San Francisco",
+            "addressRegion": "CA",
+            "addressCountry": "US"
+          },
+          "sameAs": [
+            "https://www.linkedin.com/company/vapi-ai",
+            "https://twitter.com/Vapi_AI",
+            "https://github.com/VapiAI"
+          ],
+          "founder": [
+            { "@type": "Person", "name": "Jordan Dearsley" },
+            { "@type": "Person", "name": "Nikhil Gupta" }
+          ]
+        }
+      ],
+      "markdown": "# Vapi\n\nVapi is the platform for building, testing, and deploying AI voice agents. Developers use Vapi to orchestrate real-time phone calls with LLMs, speech recognition, and any telephony provider.\n\nVapi is built for developers and product teams who want to launch voice AI applications without managing telephony infrastructure.\n\nVapi is headquartered in San Francisco, California.\n\n## Voice Agents\n\nDesign assistants with prompts, tools, and knowledge bases, then answer inbound and outbound calls in real time.\n\n## Phone Numbers\n\nBuy and port numbers in 40+ countries, or bring your own SIP trunk from Twilio, Vonage, or Telnyx.\n\n## Workflows\n\nRoute calls, collect data, and hand off to a human when the conversation needs one.\n\n## Squads\n\nLet multiple specialised voice agents collaborate on a single call.\n\n### Voice AI infrastructure\n\nSub-500ms response times with streaming speech-to-text, speech synthesis, and telephony failover.\n"
+    },
+    {
+      "url": "https://vapi.ai/about",
+      "title": "About Vapi | Voice AI Platform",
+      "description": "Vapi was founded in 2023 by Jordan Dearsley and Nikhil Gupta to give developers a single API for voice AI.",
+      "role": "about",
+      "via": "fixture",
+      "markdown": "# About Vapi\n\nVapi was founded in 2023 by Jordan Dearsley and Nikhil Gupta. The company started after the founders spent months wiring speech-to-text, LLMs, and telephony together for their own voice projects, and decided developers deserved a single API for it.\n\nVapi is headquartered in San Francisco, California, and is backed by Y Combinator.\n\n## Founders\n\nJordan Dearsley, Co-founder and Chief Executive Officer\n\nNikhil Gupta, Co-founder and Chief Technology Officer\n\n### On LinkedIn\n\nJordan Dearsley - https://www.linkedin.com/in/jordandearsley\n\nNikhil Gupta - https://www.linkedin.com/in/nikhilgupta\n"
+    },
+    {
+      "url": "https://vapi.ai/contact",
+      "title": "Contact Vapi | Voice AI Platform",
+      "description": "Talk to the Vapi sales and support teams.",
+      "role": "contact",
+      "via": "fixture",
+      "markdown": "# Contact Vapi\n\nQuestions about pricing, volume, or deployments? Email sales@vapi.ai and our team will reply within one business day.\n\nTechnical support: support@vapi.ai\n\nPress: press@vapi.ai\n\nVapi\n\nSan Francisco, CA\n\nUnited States\n\nPhone: +1 (415) 555-0177\n\n### Find us online\n\nLinkedIn: https://www.linkedin.com/company/vapi-ai\n\nGitHub: https://github.com/VapiAI\n"
+    },
+    {
+      "url": "https://vapi.ai/pricing",
+      "title": "Pricing | Vapi",
+      "description": "Start for free with usage credits, then pay as you go for voice AI calls.",
+      "role": "pricing",
+      "via": "fixture",
+      "markdown": "# Vapi Pricing\n\nStart for free with $10 of usage credits, then pay as you go. No seat fees, no minimum commitment.\n\n## Pay as you go\n\n$0.05 per minute for platform usage, plus provider costs for speech, LLM, and telephony.\n\n## Enterprise\n\nVolume discounts, custom concurrency limits, HIPAA and SOC 2 support. Contact sales for custom pricing.\n"
+    }
+  ]
+}
