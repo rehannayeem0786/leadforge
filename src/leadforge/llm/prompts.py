@@ -20,17 +20,18 @@ An empty field is always better than a fabricated one.
 Write it in plain third person (no marketing adjectives).
 4. target_audience: one sentence describing the ideal customer profile, based on the site's own \
 wording where possible (e.g. "Backend developers and platform teams building APIs").
-5. emails: only addresses that literally appear in the content. Prefer generic mailboxes \
-(contact@, sales@, support@, hello@, press@). Never construct or guess an address.
-6. leadership: only people whose name AND role are both visible in the content, up to 8 entries. \
+5. emails & phone_numbers: only addresses/numbers that literally appear in the content (including tel: links). Prefer generic mailboxes (contact@, sales@, support@, hello@, press@). Never construct or guess an address.
+6. products: use clean human-readable product/capability names (e.g. "API Testing", "Postgres Database"), never raw hyphenated URL slugs like "api-testing".
+7. leadership: only people whose name AND role are both visible in the content, up to 8 entries. \
 Set linkedin_url only when a linkedin.com/in/... URL literally appears in the content and matches \
 the person. Put the exact supporting sentence in evidence_quote.
-7. LinkedIn URLs must be copied character-for-character from the content.
-8. evidence: 2 to 6 short verbatim quotes (max 200 characters each) with the source URL that \
-justify overview, target_audience, and emails.
-9. self_confidence: your honest estimate from 0.0 to 1.0 of how complete and well-supported the \
+8. LinkedIn URLs must be copied character-for-character from the content.
+9. evidence: 2 to 6 short verbatim quotes (max 200 characters each) with the source URL that \
+justify overview, target_audience, and emails. Copy plain text verbatim as it appears on the page \
+(avoid wrapping quotes in markdown link syntax like [text](mailto:...)).
+10. self_confidence: your honest estimate from 0.0 to 1.0 of how complete and well-supported the \
 extracted record is.
-10. Respond with a single JSON object only. No markdown fences, no commentary."""
+11. Respond with a single JSON object only. No markdown fences, no commentary."""
 
 EVENT_HINTS = (
     "If a field is not present on the homepage, the about/team/pricing pages usually hold it. "

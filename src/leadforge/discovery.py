@@ -43,19 +43,19 @@ SKIP_EXTENSIONS = (
 #: (regex on path, weight, role)
 PATH_RULES: list[tuple[str, float, PageRole]] = [
     (
-        r"/(about|about-us|aboutus|company|who-we-are|our-story|our-company|mission)\b",
+        r"/(about|about-us|aboutus|company|who-we-are|our-story|our-company|mission)(?:/|$)",
         10.0,
         "about",
     ),
     (
-        r"/(team|our-team|leadership|leaders|people|founders|management|executives|our-people)\b",
+        r"/(team|our-team|leadership|leaders|people|founders|management|executives|our-people)(?:/|$)",
         12.0,
         "team",
     ),
-    (r"/(contact|contact-us|contactus|get-in-touch|reach-us)\b", 9.0, "contact"),
-    (r"/(pricing|plans|packages)\b", 7.0, "pricing"),
-    (r"/(customers|case-studies|use-cases)\b", 3.0, "other"),
-    (r"/(careers|jobs|join-us|work-with-us)\b", 2.0, "other"),
+    (r"/(contact|contact-us|contactus|get-in-touch|reach-us)(?:/|$)", 9.0, "contact"),
+    (r"/(pricing|plans|packages)(?:/|$)", 7.0, "pricing"),
+    (r"/(customers|case-studies|use-cases)(?:/|$)", 3.0, "other"),
+    (r"/(careers|jobs|join-us|work-with-us)(?:/|$)", 2.0, "other"),
 ]
 
 NEGATIVE_PATTERNS = (
@@ -67,6 +67,7 @@ NEGATIVE_PATTERNS = (
     r"/(status|sitemap|rss|feed|search|tags?|categories|topics)\b",
     r"/(support|help-center|helpdesk|kb)\b",
     r"/([\w-]+)/(blog|docs|tutorials?|examples?)\b",
+    r"/(custom-agents|solutions|features|products)/.*(contact|agent|update)",
     # User-generated workspaces look like team pages to a path regex: Postman's
     # /adyendev/adyen-apis/collection/... contains "team-workspace" in the path.
     r"/(collections?|workspaces?|team-workspace|environments?|monitors?)/",

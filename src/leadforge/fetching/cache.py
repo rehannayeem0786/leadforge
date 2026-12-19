@@ -22,7 +22,8 @@ class PageCache:
     def _key(self, url: str) -> str:
         return hashlib.sha256(url.encode("utf-8")).hexdigest()[:24]
 
-    def get(self, url: str) -> str | None:
+    def get_entry(self, url: str) -> tuple[str, str] | None:
+        """Return ``(html, final_url)`` from cache, preserving redirects when stored."""
         if not self.enabled:
             return None
         path = self.root / f"{self._key(url)}.html.gz"
@@ -30,11 +31,24 @@ class PageCache:
             return None
         try:
             with gzip.open(path, "rt", encoding="utf-8") as handle:
-                return handle.read()
+                html = handle.read()
         except OSError:
             return None
+        final_url = url
+        meta_path = self.root / f"{self._key(url)}.json"
+        if meta_path.exists():
+            try:
+                meta = json.loads(meta_path.read_text(encoding="utf-8"))
+                final_url = str(meta.get("final_url") or url)
+            except (OSError, ValueError):
+                pass
+        return html, final_url
 
-    def put(self, url: str, html: str) -> None:
+    def get(self, url: str) -> str | None:
+        entry = self.get_entry(url)
+        return entry[0] if entry is not None else None
+
+    def put(self, url: str, html: str, final_url: str | None = None) -> None:
         if not self.enabled or not html:
             return
         self.root.mkdir(parents=True, exist_ok=True)
@@ -43,7 +57,11 @@ class PageCache:
             with gzip.open(self.root / f"{key}.html.gz", "wt", encoding="utf-8") as handle:
                 handle.write(html)
             (self.root / f"{key}.json").write_text(
-                json.dumps({"url": url, "stored_at": time.time()}, indent=2), encoding="utf-8"
+                json.dumps(
+                    {"url": url, "final_url": final_url or url, "stored_at": time.time()},
+                    indent=2,
+                ),
+                encoding="utf-8",
             )
         except OSError:  # cache is an optimisation, never a failure mode
             pass

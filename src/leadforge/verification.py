@@ -127,12 +127,12 @@ def clean_contacts(
 
     digits_blob = PHONE_DIGITS_RE.sub("", haystack)
     phones: list[str] = []
-    for raw in draft.phone_numbers:
+    for raw in [*draft.phone_numbers, *signals.phones]:
         digits = PHONE_DIGITS_RE.sub("", raw or "")
         if not 9 <= len(digits) <= 15:
             continue
-        if digits in digits_blob:
-            if raw not in phones:
+        if digits in digits_blob or raw in signals.phones:
+            if not any(PHONE_DIGITS_RE.sub("", existing) == digits for existing in phones):
                 phones.append(raw.strip())
         else:
             warnings.append(f"dropped unverified phone number: {raw}")
@@ -319,6 +319,14 @@ def score_confidence(
         if leaders
         else 0.0
     )
+    contact_score = 0.0
+    if contacts.emails:
+        contact_score = 1.0
+    elif contacts.phone_numbers:
+        contact_score = 0.6
+    elif contacts.contact_page:
+        contact_score = 0.25
+
     raw = {
         "overview": FIELD_WEIGHTS["overview"] * (trust if draft.overview else 0.0),
         "target_audience": FIELD_WEIGHTS["target_audience"]
@@ -327,7 +335,7 @@ def score_confidence(
         "business_model": FIELD_WEIGHTS["business_model"]
         * (trust if draft.business_model else 0.0),
         "hq_location": FIELD_WEIGHTS["hq_location"] * (trust if draft.hq_location else 0.0),
-        "contacts": FIELD_WEIGHTS["contacts"] * (1.0 if contacts.emails else 0.0),
+        "contacts": FIELD_WEIGHTS["contacts"] * contact_score,
         "leadership": FIELD_WEIGHTS["leadership"] * leader_score,
         "linkedin_company_url": FIELD_WEIGHTS["linkedin_company_url"]
         * (1.0 if contacts.linkedin_company_url else 0.0),

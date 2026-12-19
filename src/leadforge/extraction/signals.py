@@ -70,9 +70,13 @@ LINKEDIN_RE = re.compile(
     re.I,
 )
 PHONE_RE = re.compile(
-    r"(?<![\w.])(\+\d{1,3}[\s.\-]?)?(?:\(\d{1,4}\)[\s.\-]?)?(?:\d{1,2}[\s.\-])?"
-    r"\d{3,4}[\s.\-]\d{3,4}(?:[\s.\-]\d{2,4})?(?![\w.])"
+    r"(?<![\w.])(?:"
+    r"\+\d{1,3}[\s.\-]?(?:\(\d{1,4}\)[\s.\-]?)?(?:\d{1,2}[\s.\-])?\d{3,4}[\s.\-]\d{3,4}(?:[\s.\-]\d{2,4})?"
+    r"|(?:\(\d{1,4}\)[\s.\-]?)?(?:\d{1,2}[\s.\-])?\d{3,4}[\s.\-]\d{3,4}(?:[\s.\-]\d{2,4})?"
+    r"|\+\d{10,15}"
+    r")(?![\w.])"
 )
+TEL_LINK_RE = re.compile(r"tel:(\+?\d[\d\s.\-()]{7,18}\d)", re.IGNORECASE)
 
 #: URLs are the main source of fake numbers (job-board UUIDs, tracking ids).
 URL_RE = re.compile(r"https?://\S+|\bwww\.\S+", re.IGNORECASE)
@@ -133,9 +137,20 @@ def extract_linkedin(text: str) -> tuple[list[str], dict[str, list[str]]]:
     return companies, people
 
 
-def extract_phones(text: str) -> list[str]:
+def extract_tel_links(text: str) -> list[str]:
+    """Extract only explicit ``tel:`` URI phone numbers (safe on raw HTML/SVG)."""
     phones: list[str] = []
-    for match in PHONE_RE.finditer(URL_RE.sub(" ", text or "")):
+    for match in TEL_LINK_RE.finditer(text or ""):
+        candidate = re.sub(r"\s+", " ", match.group(1).strip())
+        if _plausible_phone(candidate) and candidate not in phones:
+            phones.append(candidate)
+    return phones[:5]
+
+
+def extract_phones(text: str) -> list[str]:
+    phones: list[str] = extract_tel_links(text)
+    cleaned = URL_RE.sub(" ", text or "")
+    for match in PHONE_RE.finditer(cleaned):
         candidate = match.group(0).strip()
         if not _plausible_phone(candidate):
             continue
@@ -156,11 +171,22 @@ def _plausible_phone(candidate: str) -> bool:
     digits = "".join(groups)
     if not 9 <= len(digits) <= 15:
         return False
-    if not groups or any(len(group) > 5 for group in groups):
+    if not groups:
         return False
     if len(groups) == 1:
         return candidate.strip().startswith("+") and len(digits) >= 10
+    if any(len(group) > 5 for group in groups):
+        return False
     if len(groups) > 4:
+        return False
+    # Reject SVG/CSS coordinate pairs like "72.3621 157.091" and version/float triples
+    # like "1.5179.1032" (real phone numbers do not mix dots with spaces around decimals
+    # or start with a 1-digit major version followed by 4-4 dot segments).
+    if "." in candidate and " " in candidate:
+        return False
+    if candidate.count(".") >= 2 and len(groups[0]) <= 2 and len(digits) < 10:
+        return False
+    if re.fullmatch(r"\d+\.\d{3,4}", candidate.strip()):
         return False
     return not (len(groups) == 3 and all(len(group) == 4 for group in groups))
 
@@ -188,14 +214,23 @@ def collect_signals(pages: list[PageContent], extra_html: str = "") -> SiteSigna
             for url in urls:
                 if url not in bucket:
                     bucket.append(url)
-        if page.role == "contact" and page.url not in signals.contact_pages:
+        path_segments = {seg.lower() for seg in page.url.split("?")[0].split("/")}
+        if (
+            page.role == "contact"
+            or "contact" in path_segments
+            or "contact-us" in path_segments
+        ) and page.url not in signals.contact_pages:
             signals.contact_pages.append(page.url)
         signals.jsonld_orgs.extend(item for item in page.jsonld if _looks_like_org(item))
 
     if extra_html:
-        # Mailto links and attributes can be lost during markdown conversion.
+        # Mailto/tel links and attributes can be lost during markdown conversion.
+        # Only read explicit tel: URIs from raw HTML so SVG path coordinates never match.
         for email in extract_emails(extra_html):
             email_counter.setdefault(email, 0)
+        for phone in extract_tel_links(extra_html):
+            if phone not in signals.phones:
+                signals.phones.append(phone)
         companies, people = extract_linkedin(extra_html)
         for url in companies:
             if url not in signals.linkedin_company:
