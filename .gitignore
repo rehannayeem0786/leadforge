@@ -19,6 +19,7 @@ venv/
 output/artifacts/
 output/logs/
 output/graph.*
+output-ci/
 *.log
 
 # Editors / OS
