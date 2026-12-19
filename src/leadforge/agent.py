@@ -15,9 +15,13 @@ Every stage is timed and recorded in ``profile.trace`` so the run is auditable.
 from __future__ import annotations
 
 import asyncio
+import contextlib
+import hashlib
 import logging
 import time
+from collections.abc import Callable
 from pathlib import Path
+from typing import Any
 from urllib.parse import urlsplit
 
 from leadforge.config import Settings
@@ -50,6 +54,7 @@ from leadforge.models import (
     SourcePage,
     TraceStep,
 )
+from leadforge.search import SearchEnricher
 from leadforge.telemetry import CostLedger
 from leadforge.tokens import count_tokens
 from leadforge.verification import (
@@ -105,20 +110,34 @@ class Enricher:
         *,
         offline: bool = False,
         use_browser: bool | None = None,
+        use_search: bool | None = None,
         ledger: CostLedger | None = None,
         fixture_dir: Path | str | None = None,
+        on_event: Callable[[dict[str, Any]], None] | None = None,
     ) -> None:
         self.settings = settings or Settings()
         self.offline = offline
         self.use_browser = self.settings.browser_enabled if use_browser is None else use_browser
+        self.use_search = (
+            self.settings.enable_search if use_search is None else use_search
+        ) and not offline
         self.ledger = ledger or CostLedger()
         self.fixture_dir = fixture_dir
+        self._on_event = on_event
         self.cache = PageCache(self.settings.cache_dir, self.settings.cache_enabled and not offline)
         self.http = HttpFetcher(self.settings)
         self.robots = RobotsGate(self.settings)
+        self.searcher = SearchEnricher(self.settings)
         self.browser: BrowserFetcher | None = None
         self.client: LLMClient | None = None
+        self.fallback_clients: list[LLMClient] = []
         self._started = False
+
+    def _emit(self, event: str, **payload: Any) -> None:
+        if self._on_event is None:
+            return
+        with contextlib.suppress(Exception):  # UI observers must never crash a run
+            self._on_event({"event": event, **payload})
 
     async def __aenter__(self) -> Enricher:
         await self.start()
@@ -138,9 +157,26 @@ class Enricher:
         if self.offline:
             logger.info("offline mode: replaying bundled fixtures, no network and no LLM")
             return
-        self.client = LLMClient.from_settings(self.settings, self.ledger)
-        if self.client is not None:
-            logger.info("LLM provider: %s (%s)", self.client.provider, self.client.model)
+        providers = self.settings.resolve_providers()
+        built: list[LLMClient] = [
+            LLMClient(
+                provider,
+                model,
+                api_key,
+                base_url,
+                temperature=self.settings.llm_temperature,
+                max_tokens=self.settings.llm_max_tokens,
+                timeout=self.settings.llm_timeout_s,
+                max_retries=self.settings.llm_max_retries,
+                ledger=self.ledger,
+            )
+            for provider, model, api_key, base_url in providers
+        ]
+        if built:
+            self.client = built[0]
+            self.fallback_clients = built[1:]
+            chain = " -> ".join(f"{c.provider}({c.model})" for c in built)
+            logger.info("LLM provider chain: %s", chain)
         else:
             logger.info("no LLM key configured: using the deterministic heuristic extractor")
 
@@ -148,9 +184,11 @@ class Enricher:
         if self.browser is not None:
             await self.browser.close()
             self.browser = None
-        if self.client is not None:
-            await self.client.close()
-            self.client = None
+        for client in [self.client, *self.fallback_clients]:
+            if client is not None:
+                await client.close()
+        self.client = None
+        self.fallback_clients = []
         await self.http.close()
         self._started = False
 
@@ -171,20 +209,21 @@ class Enricher:
                 url=url, via="robots", error="disallowed by robots.txt", blocked="robots.txt"
             )
 
-        cached = self.cache.get(url)
-        if cached:
-            return FetchResult(url=url, final_url=url, status=200, html=cached, via="cache")
+        cached = self.cache.get_entry(url)
+        if cached is not None:
+            html, final_url = cached
+            return FetchResult(url=url, final_url=final_url, status=200, html=html, via="cache")
 
         browser_result: FetchResult | None = None
         if allow_browser and self.browser is not None and self.browser.available:
             browser_result = await self.browser.fetch(url)
             if browser_result.ok and len(browser_result.html) >= MIN_HTML_CHARS:
-                self.cache.put(url, browser_result.html)
+                self.cache.put(url, browser_result.html, final_url=browser_result.final_url or url)
                 return browser_result
 
         http_result = await self.http.fetch(url)
         if http_result.ok and len(http_result.html) >= MIN_HTML_CHARS:
-            self.cache.put(url, http_result.html)
+            self.cache.put(url, http_result.html, final_url=http_result.final_url or url)
             return http_result
         if browser_result is not None and browser_result.html and not browser_result.blocked:
             return browser_result
@@ -313,6 +352,8 @@ class Enricher:
         if picks:
             timer = _Timer(trace, "fetch_candidates", ", ".join(c.path for c in picks))
             results = await asyncio.gather(*(self._fetch(c.url) for c in picks))
+            seen_urls = {normalize_url(home.url)}
+            seen_hashes = {_content_hash(home.markdown)}
             for candidate, fetched in zip(picks, results, strict=True):
                 page = self._ingest(fetched, candidate.role, sources, html_blobs)
                 if page is None:
@@ -320,8 +361,16 @@ class Enricher:
                         f"{candidate.url}: {fetched.error or fetched.blocked or 'unusable'}"
                     )
                     continue
+                canon = normalize_url(page.url)
+                digest = _content_hash(page.markdown)
+                if canon in seen_urls or digest in seen_hashes:
+                    warnings.append(f"skipped duplicate content: {candidate.url}")
+                    logger.debug("  skipped duplicate page %s -> %s", candidate.url, page.url)
+                    continue
+                seen_urls.add(canon)
+                seen_hashes.add(digest)
                 pages.append(page)
-            timer.done(f"{len(pages) - 1} pages kept")
+            timer.done(f"{len(pages) - 1} unique pages kept")
 
         pages.extend(
             await self._gap_fill(domain, home_url, pages, trace, sources, html_blobs, warnings)
@@ -346,6 +395,7 @@ class Enricher:
 
         timer = _Timer(trace, "gap_fill", ", ".join(missing))
         visited = {normalize_url(p.url) for p in pages}
+        seen_hashes = {_content_hash(p.markdown) for p in pages}
         added: list[PageContent] = []
         probes = 0
         for candidate in probe_candidates(home_url, visited):
@@ -359,6 +409,12 @@ class Enricher:
             if page is None:
                 logger.debug("  probe %s -> %s", candidate.path, result.error or result.blocked)
                 continue
+            digest = _content_hash(page.markdown)
+            if normalize_url(page.url) in visited or digest in seen_hashes:
+                logger.debug("  probe %s duplicated an already-read page", candidate.path)
+                continue
+            visited.add(normalize_url(page.url))
+            seen_hashes.add(digest)
             added.append(page)
             missing.remove(candidate.role)
             logger.info(
@@ -374,15 +430,18 @@ class Enricher:
         return added
 
     # ----------------------------------------------------------------- enrich
-    def _effective_budget(self, budget_chars: int | None = None) -> int:
+    def _effective_budget(
+        self, budget_chars: int | None = None, client: LLMClient | None = None
+    ) -> int:
         """Context budget for one attempt, clamped to the provider's free tier.
 
         Groq rejects anything over its tokens-per-minute limit with HTTP 413, so
         the first prompt is sized to fit instead of learning the limit the hard
         way. OpenRouter keeps the full ``budget_chars``.
         """
+        active = client if client is not None else self.client
         budget = self.settings.budget_chars if budget_chars is None else budget_chars
-        if self.client is not None and self.client.provider == "groq":
+        if active is not None and active.provider == "groq":
             budget = min(budget, self.settings.groq_budget_chars)
         return max(MIN_RETRY_BUDGET // 4, budget)
 
@@ -392,9 +451,11 @@ class Enricher:
         pages: list[PageContent],
         signals: SiteSignals,
         budget_chars: int | None = None,
+        client: LLMClient | None = None,
     ) -> ExtractionResult:
-        budget = self._effective_budget(budget_chars)
-        if self.client is None:
+        active = client if client is not None else self.client
+        budget = self._effective_budget(budget_chars, client=active)
+        if active is None:
             return HeuristicExtractor().extract(
                 domain,
                 pages,
@@ -402,7 +463,7 @@ class Enricher:
                 budget_chars=budget,
                 page_char_limit=self.settings.page_char_limit,
             )
-        return await LLMExtractor(self.client).extract(
+        return await LLMExtractor(active).extract(
             domain,
             pages,
             signals,
@@ -425,12 +486,22 @@ class Enricher:
             return profile
 
         logger.info("Enriching %s", host)
+        self._emit("domain_start", domain=host)
 
         if self.offline:
             pages, sources = self._load_offline(host, trace)
             html_blobs: list[str] = []
         else:
             pages, sources, html_blobs = await self._crawl_online(host, trace, warnings)
+        for step in trace:
+            self._emit(
+                "step",
+                domain=host,
+                step=step.step,
+                detail=step.detail,
+                duration_ms=step.duration_ms,
+                ok=step.ok,
+            )
 
         profile.sources = sources
         profile.trace = trace
@@ -444,48 +515,83 @@ class Enricher:
                 duration_s=round(time.perf_counter() - started, 2),
                 extraction_mode="none",
             )
+            self._emit("domain_done", domain=host, ok=False, confidence=0.0, warnings=warnings)
             return profile
 
         timer = _Timer(trace, "signals")
         signals = collect_signals(pages, extra_html="\n".join(html_blobs))
-        timer.done(
+        sig_step = timer.done(
             f"{len(signals.emails)} emails, {len(signals.linkedin_company)} company LinkedIn URLs, "
             f"{len(signals.phones)} phones"
         )
+        self._emit("step", domain=host, **sig_step.model_dump())
 
         cursor = len(self.ledger.calls)
         timer = _Timer(trace, "extract", self.model)
+        result: ExtractionResult | None = None
+        used_client: LLMClient | None = self.client
+        candidates_clients: list[LLMClient] = (
+            [self.client, *self.fallback_clients] if self.client is not None else []
+        )
+        last_reason = ""
+        original_client = self.client
         try:
-            result = await self._extract(host, pages, signals)
-        except LLMError as exc:
-            reason = str(exc)[:200]
-            effective_budget = self._effective_budget()
-            retry_budget = max(MIN_RETRY_BUDGET, effective_budget // 3)
-            result = None
-            if self.client is not None and _too_large(exc) and retry_budget < effective_budget:
-                # Free tiers cap tokens per minute; a smaller prompt still gets an LLM answer.
-                logger.warning(
-                    "  LLM request too large, retrying with %d chars of context", retry_budget
-                )
-                warnings.append(
-                    f"LLM request too large ({reason[:80]}); retried with {retry_budget} chars"
-                )
+            for idx, llm_client in enumerate(candidates_clients):
+                self.client = llm_client
                 try:
-                    result = await self._extract(host, pages, signals, budget_chars=retry_budget)
-                except LLMError as retry_exc:
-                    reason = str(retry_exc)[:200]
-            if result is None:
+                    result = await self._extract(host, pages, signals)
+                    used_client = llm_client
+                    if idx > 0:
+                        warnings.append(
+                            f"primary LLM failed; succeeded via fallback vendor {llm_client.provider}/{llm_client.model}"
+                        )
+                    break
+                except LLMError as exc:
+                    last_reason = str(exc)[:200]
+                    effective_budget = self._effective_budget(client=llm_client)
+                    retry_budget = max(MIN_RETRY_BUDGET, effective_budget // 3)
+                    if _too_large(exc) and retry_budget < effective_budget:
+                        logger.warning(
+                            "  %s request too large, retrying with %d chars of context",
+                            llm_client.provider,
+                            retry_budget,
+                        )
+                        warnings.append(
+                            f"{llm_client.provider} request too large ({last_reason[:80]}); retried with {retry_budget} chars"
+                        )
+                        try:
+                            result = await self._extract(
+                                host, pages, signals, budget_chars=retry_budget
+                            )
+                            used_client = llm_client
+                            break
+                        except LLMError as retry_exc:
+                            last_reason = str(retry_exc)[:200]
+                    if idx + 1 < len(candidates_clients):
+                        nxt = candidates_clients[idx + 1]
+                        logger.warning(
+                            "  %s failed (%s); falling back to %s/%s",
+                            llm_client.provider,
+                            last_reason[:80],
+                            nxt.provider,
+                            nxt.model,
+                        )
+        finally:
+            self.client = original_client
+        if result is None:
+            if candidates_clients:
                 warnings.append(
-                    f"LLM extraction failed ({reason}); fell back to the heuristic extractor"
+                    f"LLM extraction failed ({last_reason}); fell back to the heuristic extractor"
                 )
-                logger.warning("  LLM extraction failed, using heuristic fallback: %s", reason)
-                result = HeuristicExtractor().extract(
-                    host,
-                    pages,
-                    signals,
-                    budget_chars=self.settings.budget_chars,
-                    page_char_limit=self.settings.page_char_limit,
-                )
+                logger.warning("  LLM extraction failed, using heuristic fallback: %s", last_reason)
+            used_client = None
+            result = HeuristicExtractor().extract(
+                host,
+                pages,
+                signals,
+                budget_chars=self.settings.budget_chars,
+                page_char_limit=self.settings.page_char_limit,
+            )
         if result.errors:
             warnings.extend(f"LLM output repaired: {err[:160]}" for err in result.errors)
         filled: list[str] = []
@@ -499,10 +605,11 @@ class Enricher:
                 warnings.append(
                     "backfilled from deterministic signals: fields: " + ", ".join(filled)
                 )
-        timer.done(
+        ext_step = timer.done(
             f"{result.mode}, {result.chars_sent} chars sent, {result.llm_calls} LLM call(s)"
             + (f", +{len(filled)} field(s) backfilled" if filled else "")
         )
+        self._emit("step", domain=host, **ext_step.model_dump())
 
         timer = _Timer(trace, "verify")
         draft = result.draft
@@ -522,6 +629,41 @@ class Enricher:
                     "leadership topped up from deterministic signals: "
                     + ", ".join(leader.name for leader in extras)
                 )
+
+        # Optional external enrichment (Wikidata zero-key + Tavily/Serper LinkedIn lookup).
+        enrichment_sources: list[str] = []
+        founding_year = ""
+        if self.use_search:
+            s_timer = _Timer(trace, "search_enrich")
+            delta = await self.searcher.enrich(
+                domain=host,
+                company_name=draft.company_name.strip() or host.split(".")[0].capitalize(),
+                existing_leaders=leaders,
+                need_hq=not draft.hq_location.strip(),
+                need_employees=not draft.employee_range.strip(),
+                need_founding_year=True,
+            )
+            if delta.hq_location and not draft.hq_location.strip():
+                draft.hq_location = delta.hq_location
+            if delta.employee_range and not draft.employee_range.strip():
+                draft.employee_range = delta.employee_range
+            if delta.founding_year:
+                founding_year = delta.founding_year
+            if delta.new_leaders:
+                leaders.extend(delta.new_leaders)
+            if delta.linkedin_updates:
+                for leader in leaders:
+                    hit = delta.linkedin_updates.get(leader.name.strip().lower())
+                    if hit and not leader.linkedin_url:
+                        leader.linkedin_url, leader.linkedin_source = hit
+                        leader.confidence = round(min(leader.confidence + 0.08, 0.98), 2)
+            enrichment_sources.extend(delta.sources_used)
+            warnings.extend(delta.notes)
+            s_step = s_timer.done(
+                ", ".join(delta.sources_used) if delta.sources_used else "no external gaps filled"
+            )
+            self._emit("step", domain=host, **s_step.model_dump())
+
         confidence, breakdown = score_confidence(
             draft, contacts, leaders, evidence, draft.self_confidence
         )
@@ -530,7 +672,8 @@ class Enricher:
             warnings.append(
                 f"{len(evidence) - verified} of {len(evidence)} evidence quotes were not matched verbatim"
             )
-        timer.done(f"{verified}/{len(evidence)} quotes verified, confidence {confidence:.2f}")
+        ver_step = timer.done(f"{verified}/{len(evidence)} quotes verified, confidence {confidence:.2f}")
+        self._emit("step", domain=host, **ver_step.model_dump())
 
         profile.company_name = draft.company_name.strip() or host.split(".")[0].capitalize()
         profile.overview = draft.overview.strip()
@@ -539,6 +682,8 @@ class Enricher:
         profile.hq_location = draft.hq_location.strip()
         profile.business_model = draft.business_model.strip()
         profile.employee_range = draft.employee_range.strip()
+        profile.founding_year = founding_year
+        profile.enrichment_sources = enrichment_sources
         profile.products = [item.strip() for item in draft.products if item and item.strip()][:8]
         profile.contacts = contacts
         profile.leadership = leaders
@@ -549,6 +694,8 @@ class Enricher:
 
         calls, tokens_in, tokens_out, cost = self.ledger.snapshot(cursor)
         chars_scraped = sum(len(blob) for blob in html_blobs) or sum(len(p.markdown) for p in pages)
+        active_provider = used_client.provider if used_client is not None else "none"
+        active_model = used_client.model if used_client is not None else "heuristic"
         profile.metrics = Metrics(
             pages_attempted=len(sources),
             pages_ok=len(pages),
@@ -561,8 +708,20 @@ class Enricher:
             cost_usd=cost,
             duration_s=round(time.perf_counter() - started, 2),
             extraction_mode=result.mode,
-            provider=self.provider,
-            model=self.model,
+            provider=active_provider,
+            model=active_model,
+        )
+        self._emit(
+            "domain_done",
+            domain=host,
+            ok=profile.ok,
+            company_name=profile.company_name,
+            confidence=confidence,
+            leaders=len(leaders),
+            emails=len(contacts.emails),
+            cost_usd=cost,
+            duration_s=profile.metrics.duration_s,
+            profile=profile.model_dump(mode="json"),
         )
         logger.info(
             "  %s -> %s | confidence %.2f | %d page(s) | %.2fs | %s",
@@ -645,6 +804,12 @@ class _Timer:
             self._entry.detail = detail[:400]
         self._trace.append(self._entry)
         return self._entry
+
+
+def _content_hash(markdown: str) -> str:
+    """Fingerprint normalized text to skip redirect duplicates (e.g. /team -> /pricing)."""
+    normalized = " ".join((markdown or "").lower().split())
+    return hashlib.sha1(normalized[:4000].encode("utf-8"), usedforsecurity=False).hexdigest()[:16]
 
 
 def _savings(scraped: int, sent: int) -> float:

@@ -156,12 +156,14 @@ class CompanyProfile(BaseModel):
     hq_location: str = ""
     business_model: str = ""
     employee_range: str = ""
+    founding_year: str = ""
     products: list[str] = Field(default_factory=list)
     contacts: ContactPoints = Field(default_factory=ContactPoints)
     leadership: list[Leader] = Field(default_factory=list)
     evidence: list[Evidence] = Field(default_factory=list)
     confidence: float = 0.0
     confidence_breakdown: dict[str, float] = Field(default_factory=dict)
+    enrichment_sources: list[str] = Field(default_factory=list)
     sources: list[SourcePage] = Field(default_factory=list)
     metrics: Metrics = Field(default_factory=Metrics)
     trace: list[TraceStep] = Field(default_factory=list)

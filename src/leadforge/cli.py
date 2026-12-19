@@ -49,9 +49,19 @@ def _build_settings(provider: str | None, model: str | None) -> Settings:
 
 
 async def _enrich(
-    settings: Settings, domains: list[str], *, offline: bool, browser: bool
+    settings: Settings,
+    domains: list[str],
+    *,
+    offline: bool,
+    browser: bool,
+    search: bool = True,
 ) -> RunReport:
-    async with Enricher(settings, offline=offline, use_browser=browser and not offline) as enricher:
+    async with Enricher(
+        settings,
+        offline=offline,
+        use_browser=browser and not offline,
+        use_search=search and not offline,
+    ) as enricher:
         return await enricher.enrich_all(domains)
 
 
@@ -104,6 +114,13 @@ def run(
     browser: Annotated[
         bool, typer.Option("--browser/--no-browser", help="Render JS-heavy pages with Playwright")
     ] = True,
+    search: Annotated[
+        bool,
+        typer.Option(
+            "--search/--no-search",
+            help="Enrich gaps via Tavily/Serper (if keyed) and Wikidata (zero-key)",
+        ),
+    ] = True,
     quiet: Annotated[
         bool, typer.Option("--quiet", "-q", help="Silence logs and the summary table")
     ] = False,
@@ -147,7 +164,9 @@ def run(
     logger = logging.getLogger("leadforge.cli")
     logger.debug("targets=%s offline=%s browser=%s out=%s", domains, offline, browser, out)
 
-    report = asyncio.run(_enrich(settings, domains, offline=offline, browser=browser))
+    report = asyncio.run(
+        _enrich(settings, domains, offline=offline, browser=browser, search=search)
+    )
     try:
         written = write_all(report, out, graph=graph)
     except OSError as exc:
@@ -210,6 +229,27 @@ def report(
 ) -> None:
     """Re-print a saved run report as a summary table."""
     _print_summary(load_report(file))
+
+
+@app.command()
+def serve(
+    host: Annotated[str, typer.Option("--host", help="Bind host")] = "127.0.0.1",
+    port: Annotated[int, typer.Option("--port", help="Bind port")] = 8000,
+    open_browser: Annotated[
+        bool, typer.Option("--open/--no-open", help="Open the dashboard in your default browser")
+    ] = False,
+) -> None:
+    """Start the LeadForge interactive web dashboard (FastAPI + live SSE streaming)."""
+    import threading
+    import webbrowser
+
+    import uvicorn
+
+    url = f"http://{host}:{port}"
+    console.print(f"[bold]LeadForge UI[/bold] running at [cyan]{url}[/cyan]")
+    if open_browser:
+        threading.Timer(0.9, lambda: webbrowser.open(url)).start()
+    uvicorn.run("leadforge.web.app:app", host=host, port=port, log_level="info")
 
 
 @app.command()

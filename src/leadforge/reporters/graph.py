@@ -20,6 +20,7 @@ NODE_COLORS = {
     "person": "#0e9384",
     "industry": "#b54708",
     "product": "#667085",
+    "contact": "#026aa2",
 }
 
 
@@ -69,7 +70,10 @@ def build_graph(report: RunReport) -> nx.MultiDiGraph:
                 person,
                 type="person",
                 label=leader.name,
+                role=leader.role,
                 linkedin=leader.linkedin_url or "",
+                linkedin_source=leader.linkedin_source or "",
+                source=leader.source_url or "",
                 confidence=leader.confidence,
             )
             graph.add_edge(
@@ -80,6 +84,10 @@ def build_graph(report: RunReport) -> nx.MultiDiGraph:
                 confidence=leader.confidence,
                 source=leader.source_url or "",
             )
+        for email in profile.contacts.role_emails[:3]:
+            contact_node = _node_id("contact", email)
+            graph.add_node(contact_node, type="contact", label=email, kind="email")
+            graph.add_edge(company, contact_node, relation="contact")
     return graph
 
 

@@ -64,6 +64,8 @@ class Settings(BaseSettings):
     # --- Optional search enrichment ----------------------------------------
     tavily_api_key: str | None = None
     serper_api_key: str | None = None
+    enable_search: bool = True
+    search_timeout_s: float = 12.0
 
     # --- Crawler -----------------------------------------------------------
     max_pages: int = 6
@@ -93,26 +95,35 @@ class Settings(BaseSettings):
             "openrouter": self.openrouter_api_key,
         }.get(provider)
 
-    def resolve_provider(self) -> tuple[str, str, str | None, str | None]:
-        """Pick the active provider.
+    def resolve_providers(self) -> list[tuple[str, str, str, str]]:
+        """Ordered list of usable ``(provider, model, api_key, base_url)`` tuples.
 
-        Returns ``(provider, model, api_key, base_url)``. Only two vendors are
-        supported: Groq and OpenRouter. In ``auto`` mode Groq wins when both
-        keys are present because its chat-completions endpoint is the fastest;
-        OpenRouter is the fallback (it fronts hundreds of models). When neither
-        key is configured the result is ``("none", "heuristic", None, None)``
-        and the deterministic extractor is used instead of an LLM.
+        In ``auto`` mode returns Groq first (fastest), then OpenRouter as an
+        automatic fallback vendor when both keys are configured.
         """
         requested = self.llm_provider
         if requested == "none":
-            return "none", "heuristic", None, None
+            return []
         order: list[str] = ["groq", "openrouter"] if requested == "auto" else [requested]
+        resolved: list[tuple[str, str, str, str]] = []
         for name in order:
             key = self.api_key_for(name)
             if key:
-                model = self.llm_model or DEFAULT_MODELS[name]
-                return name, model, key, OPENAI_COMPAT_BASE_URLS[name]
-        return "none", "heuristic", None, None
+                # Apply custom LLM_MODEL override only to the primary vendor.
+                model = (
+                    self.llm_model
+                    if (self.llm_model and (requested != "auto" or not resolved))
+                    else DEFAULT_MODELS[name]
+                )
+                resolved.append((name, model, key, OPENAI_COMPAT_BASE_URLS[name]))
+        return resolved
+
+    def resolve_provider(self) -> tuple[str, str, str | None, str | None]:
+        """Pick the primary active provider (backwards-compatible helper)."""
+        resolved = self.resolve_providers()
+        if not resolved:
+            return "none", "heuristic", None, None
+        return resolved[0]
 
 
 @lru_cache(maxsize=1)
