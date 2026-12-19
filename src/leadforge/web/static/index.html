@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>LeadForge — Autonomous Lead Enrichment</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">LF</div>
+      <div>
+        <div class="brand-name">LeadForge</div>
+        <div class="brand-sub">Evidence-first lead enrichment agent</div>
+      </div>
+    </div>
+
+    <div class="topbar-meta">
+      <span class="badge" id="providerBadge" title="Active LLM provider chain">loading…</span>
+      <span class="badge badge-subtle" id="searchBadge" title="External enrichment source">search</span>
+      <select id="runSelect" class="select-sm" aria-label="Select run snapshot">
+        <option value="latest">Latest run</option>
+      </select>
+      <button id="themeBtn" class="btn btn-ghost" type="button" title="Toggle theme" aria-label="Toggle light or dark theme">
+        <span id="themeIcon">☾</span>
+      </button>
+      <button id="newRunBtn" class="btn btn-primary" type="button">+ New Run</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="kpi-grid" id="kpiGrid" aria-label="Run metrics"></section>
+
+    <nav class="tabs" role="tablist" aria-label="Dashboard views">
+      <button class="tab active" data-view="companies" role="tab" aria-selected="true">Companies</button>
+      <button class="tab" data-view="graph" role="tab" aria-selected="false">Knowledge Graph</button>
+      <button class="tab" data-view="analytics" role="tab" aria-selected="false">Tokens &amp; Cost</button>
+      <button class="tab" data-view="exports" role="tab" aria-selected="false">Exports</button>
+      <span class="tabs-spacer"></span>
+      <span class="run-stamp" id="runStamp"></span>
+    </nav>
+
+    <!-- View 1: Companies Split Workspace -->
+    <section id="view-companies" class="view active">
+      <div class="split-layout">
+        <aside class="company-list" id="companyList" aria-label="Enriched companies"></aside>
+        <article class="dossier" id="dossierPane">
+          <div class="empty-state">Select a company to inspect its verified dossier.</div>
+        </article>
+      </div>
+    </section>
+
+    <!-- View 2: Interactive Knowledge Graph -->
+    <section id="view-graph" class="view">
+      <div class="graph-shell">
+        <div class="graph-toolbar">
+          <div class="graph-filters" id="graphFilters"></div>
+          <div class="graph-actions">
+            <button id="graphResetBtn" class="btn btn-sm btn-ghost" type="button">Reset view</button>
+            <button id="graphFitBtn" class="btn btn-sm btn-ghost" type="button">Re-center</button>
+          </div>
+        </div>
+        <div class="graph-body">
+          <div class="graph-canvas-wrap">
+            <canvas id="graphCanvas"></canvas>
+            <div class="graph-hint">Drag nodes · Scroll to zoom · Drag background to pan · Click to inspect</div>
+          </div>
+          <aside class="node-inspector" id="nodeInspector">
+            <h3>Node Inspector</h3>
+            <p class="muted">Click any node in the graph to inspect its attributes, provenance, and confidence.</p>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <!-- View 3: Analytics -->
+    <section id="view-analytics" class="view">
+      <div class="analytics-grid" id="analyticsGrid"></div>
+    </section>
+
+    <!-- View 4: Exports -->
+    <section id="view-exports" class="view">
+      <div class="exports-grid" id="exportsGrid"></div>
+    </section>
+  </main>
+
+  <!-- Live Run Slide-over Drawer -->
+  <div class="drawer-backdrop hidden" id="drawerBackdrop"></div>
+  <aside class="drawer hidden" id="runDrawer" aria-label="Run live enrichment">
+    <div class="drawer-header">
+      <div>
+        <h2>Run Enrichment Pipeline</h2>
+        <p class="muted">Stream crawl, cleaning, signal mining, LLM extraction, search &amp; verification live.</p>
+      </div>
+      <button id="closeDrawerBtn" class="btn btn-ghost" type="button" aria-label="Close drawer">✕</button>
+    </div>
+
+    <form id="runForm" class="drawer-form">
+      <label class="field-label" for="domainsInput">Target domains (one per line or comma-separated)</label>
+      <textarea id="domainsInput" rows="3" placeholder="postman.com&#10;supabase.com&#10;vapi.ai">postman.com
+supabase.com
+vapi.ai</textarea>
+
+      <div class="preset-row">
+        <button type="button" class="chip-btn" data-preset="postman.com, supabase.com, vapi.ai">Assignment Targets</button>
+        <button type="button" class="chip-btn" data-preset="stripe.com, linear.app">Stripe + Linear</button>
+        <button type="button" class="chip-btn" data-preset="vapi.ai">Single (vapi.ai)</button>
+      </div>
+
+      <div class="form-row">
+        <div>
+          <label class="field-label" for="providerInput">LLM Provider</label>
+          <select id="providerInput" class="select-full">
+            <option value="auto">auto (Groq → OpenRouter → heuristic)</option>
+            <option value="groq">groq only</option>
+            <option value="openrouter">openrouter only</option>
+            <option value="none">none (heuristic, $0)</option>
+          </select>
+        </div>
+        <div>
+          <label class="field-label" for="modelInput">Model override (optional)</label>
+          <input id="modelInput" class="input-full" type="text" placeholder="default for vendor" />
+        </div>
+      </div>
+
+      <div class="toggle-row">
+        <label class="toggle"><input type="checkbox" id="browserToggle" checked /> Playwright JS</label>
+        <label class="toggle"><input type="checkbox" id="searchToggle" checked /> Search / Wikidata</label>
+        <label class="toggle"><input type="checkbox" id="offlineToggle" /> Offline fixtures</label>
+      </div>
+
+      <button type="submit" id="startRunBtn" class="btn btn-primary btn-full">Start Live Run</button>
+    </form>
+
+    <div class="stream-section">
+      <div class="stream-header">
+        <span>Live Execution Trace</span>
+        <span class="stream-status" id="streamStatus">Idle</span>
+      </div>
+      <div class="stream-log" id="streamLog">
+        <div class="stream-empty">Pipeline steps will appear here in real time.</div>
+      </div>
+    </div>
+  </aside>
+
+  <div class="toast hidden" id="toast"></div>
+  <script src="/static/app.js"></script>
+</body>
+</html>

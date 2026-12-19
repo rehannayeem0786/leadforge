@@ -9,7 +9,7 @@ description = "Autonomous lead enrichment agent: crawls company domains, cleans 
 readme = "README.md"
 requires-python = ">=3.11"
 license = { text = "MIT" }
-authors = [{ name = "Your Name", email = "you@example.com" }]
+authors = [{ name = "Rehan Abdul Nayeem", email = "rehannayeem786@gmail.com" }]
 keywords = ["web-scraping", "llm", "lead-enrichment", "playwright", "pydantic"]
 classifiers = [
   "Programming Language :: Python :: 3.11",
@@ -18,6 +18,7 @@ classifiers = [
 ]
 dependencies = [
   "beautifulsoup4>=4.12",
+  "fastapi>=0.111",
   "httpx[http2]>=0.27",
   "jinja2>=3.1",
   "lxml>=5.0",
@@ -30,6 +31,7 @@ dependencies = [
   "tiktoken>=0.7",
   "trafilatura>=2.0",
   "typer>=0.12",
+  "uvicorn>=0.30",
 ]
 
 [project.optional-dependencies]
@@ -40,6 +42,9 @@ leadforge = "leadforge.cli:app"
 
 [tool.setuptools.packages.find]
 where = ["src"]
+
+[tool.setuptools.package-data]
+"leadforge.web" = ["static/*"]
 
 [tool.pytest.ini_options]
 asyncio_mode = "auto"

@@ -8,13 +8,17 @@ Markdown, HTML and graph reports.
 Built for the Brio AI internship assignment with `postman.com`, `supabase.com` and
 `vapi.ai` as the reference targets.
 
-- **Two LLM vendors only:** **Groq** and **OpenRouter** (both OpenAI-compatible).
+- **Multi-vendor LLM chain:** **Groq → OpenRouter → heuristic** automatic fallback
+  (both OpenAI-compatible).
 - **Zero-key fallback:** with no key it still produces a complete, verified report
-  using a deterministic heuristic extractor.
+  using a deterministic heuristic extractor + optional zero-key Wikidata lookup.
 - **Zero-network mode:** `--offline` replays bundled fixtures for a fully
   reproducible demo (used by the tests and CI).
 - **Evidence-first:** every quote is matched back to the crawled text; emails and
   phone numbers are only accepted when the regex-scanned signals confirm them.
+- **Interactive web dashboard:** `python -m leadforge serve` launches a FastAPI
+  backend with live SSE execution streaming, an interactive Canvas knowledge graph,
+  confidence/evidence auditors, token-savings charts, and one-click exports.
 
 ---
 
@@ -39,8 +43,11 @@ OPENROUTER_API_KEY=sk-or-...    # https://openrouter.ai/keys
 # check keys, provider reachability, browser and fixtures (read-only)
 python -m leadforge doctor
 
-# live run against the three assignment targets
+# live run against the three assignment targets (with Wikidata/search gap-fill)
 python -m leadforge run postman.com supabase.com vapi.ai --graph
+
+# launch the interactive FastAPI dashboard + live SSE streaming UI
+python -m leadforge serve --open
 
 # no keys, no network, no browser: replays fixtures/*.json and writes every artifact
 python -m leadforge run postman.com supabase.com vapi.ai --offline --no-browser --graph
@@ -79,6 +86,32 @@ fallback in `warnings`.
 
 ---
 
+## Latest benchmark (`postman.com`, `supabase.com`, `vapi.ai`)
+
+Measured live with `groq/openai/gpt-oss-120b` (fallback `openrouter/meta-llama/llama-3.3-70b-instruct`), Wikidata gap-fill enabled:
+
+| Domain | Company | Confidence | Emails | Phones | Leaders | Quotes Verified | Cost |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| `postman.com` | Postman | **93%** | 2 | 2 | 3 | 5/5 | $0.0014 |
+| `supabase.com` | Supabase | **87%** | 5 | 0 | 2 *(incl. Paul Copplestone via Wikidata)* | 7/8 | $0.0016 |
+| `vapi.ai` | Vapi | **65%** | 0 | 1 (`+18444398274`) | 0 | 4/4 | $0.0014 |
+
+**Totals:** 13/24 unique pages read · 8,044,524 chars scraped → 27,097 sent (**99.7% trimmed**) · 3 LLM calls · **$0.0045** · 56.9s · **16/17 evidence quotes verified**.
+
+---
+
+## Interactive Web Dashboard (`leadforge serve`)
+
+Run `python -m leadforge serve` and open `http://127.0.0.1:8000` (zero build step, zero external CDN dependencies):
+
+- **KPI summary strip** — avg confidence, token savings %, verified quotes ratio, leader count, tokens in/out, and USD cost.
+- **Companies dossier** — overview, ICP, clean product chips, copyable contacts, auditable confidence breakdown bars, leadership cards with provenance badges, evidence auditor (`VERIFIED`/`UNVERIFIED`), crawl waterfall, execution trace, and raw JSON.
+- **Knowledge Graph** — interactive HTML5 Canvas force-directed graph (drag, pan, zoom, filter by `company`/`person`/`industry`/`product`/`contact`, click to inspect).
+- **Live Run drawer** — stream any domains step-by-step via Server-Sent Events (`POST /api/runs/stream`) and switch between saved run snapshots.
+- **Exports** — one-click download for `output.json`, `output.csv`, `people.csv`, `report.md`, `dossier.html`, `graph.json`, and `graph.dot`.
+
+---
+
 ## How it works
 
 ```
@@ -112,6 +145,8 @@ domain
 | `leadforge/context.py` | char-budget packing so only the useful text reaches the LLM |
 | `leadforge/llm/` | `client.py` (Groq + OpenRouter), `prompts.py`, `extractor.py` (LLM + repair), `heuristic.py` |
 | `leadforge/verification.py` | evidence matching, contact/leader cleaning, confidence scoring |
+| `leadforge/search.py` | optional Tavily/Serper LinkedIn lookup + zero-key Wikidata entity gap-fill (`P856`-verified) |
+| `leadforge/web/` | FastAPI backend (`app.py`) + zero-build interactive dashboard (`static/`) |
 | `leadforge/reporters/` | `json.py`, `csv.py`, `markdown.py`, `html.py`, `graph.py` |
 | `leadforge/telemetry.py` | token/cost ledger with per-model pricing |
 | `leadforge/doctor.py` | read-only environment self-check behind `doctor` |
@@ -242,10 +277,11 @@ ok flag), `sources` (URL, role, HTTP status, how it was fetched: `http`,
 
 ```text
 python -m leadforge run DOMAIN... [--graph/--no-graph] [--offline]
-                                  [--browser/--no-browser] [--provider NAME]
-                                  [--model NAME] [--out-dir DIR]
+                                  [--browser/--no-browser] [--search/--no-search]
+                                  [--provider NAME] [--model NAME] [--out-dir DIR]
                                   [--quiet|-q] [--verbose|-v]
                                   [--log-json] [--log-file PATH]
+python -m leadforge serve [--host 127.0.0.1] [--port 8000] [--open/--no-open]
 python -m leadforge doctor [--network/--no-network] [--provider NAME] [--model NAME]
 python -m leadforge report output/output.json
 python -m leadforge version
@@ -264,7 +300,8 @@ only when a configured key is rejected or a required directory is unwritable.
 | `LLM_TEMPERATURE` / `LLM_MAX_TOKENS` / `LLM_TIMEOUT_S` / `LLM_MAX_RETRIES` | `0.1` / `2000` / `90` / `2` | LLM request settings |
 | `GROQ_API_KEY` | — | Groq key |
 | `OPENROUTER_API_KEY` | — | OpenRouter key |
-| `TAVILY_API_KEY` / `SERPER_API_KEY` | — | reserved for the optional search gap-fill (not wired yet) |
+| `TAVILY_API_KEY` / `SERPER_API_KEY` | — | optional founder LinkedIn search APIs (`search.py`) |
+| `ENABLE_SEARCH` / `SEARCH_TIMEOUT_S` | `true` / `12` | toggles Tavily/Serper + zero-key Wikidata gap-fill |
 | `MAX_PAGES` / `CONCURRENCY` / `REQUEST_TIMEOUT_S` | `6` / `4` / `25` | crawler limits |
 | `BROWSER_ENABLED` / `RESPECT_ROBOTS` | `true` / `true` | fetcher switches |
 | `BUDGET_CHARS` / `PAGE_CHAR_LIMIT` | `28000` / `9000` | context budget |
@@ -275,7 +312,7 @@ only when a configured key is rejected or a required directory is unwritable.
 ## Tests & CI
 
 ```bash
-pytest            # 105 tests, all offline: no network, no browser, no API keys
+pytest            # 120 tests, all offline: no network, no browser, no API keys
 ruff check src tests
 python -m leadforge doctor --no-network
 python -m leadforge run postman.com supabase.com vapi.ai --offline --no-browser --no-graph --quiet --out-dir output-ci
@@ -290,8 +327,10 @@ as an artifact.
 
 ## Known limitations
 
-- LinkedIn *personal* URLs come only from the crawled pages (the search gap-fill
-  keys are reserved for a later iteration); nothing is guessed from a name.
+- LinkedIn *personal* URLs are only returned when they appear on crawled pages
+  or when `TAVILY_API_KEY` / `SERPER_API_KEY` is configured; nothing is guessed
+  from a name. Wikidata gap-fill only accepts entities whose official website
+  claim (`P856`) matches the target domain and labels them with provenance.
 - Sites behind a hard login/paywall yield thin text; the profile degrades to low
   confidence with warnings instead of inventing facts.
 - Testimonial filtering is heuristic: a name is dropped when a closing quote sits

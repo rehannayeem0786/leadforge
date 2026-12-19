@@ -2,4 +2,6 @@ domain,company_name,name,role,linkedin_url,linkedin_source,confidence,source_url
 postman.com,Postman,Abhinav Asthana,CEO and co‑founder,,,0.7,https://postman.com/company/about-postman,"Abhinav Asthana, Postman's CEO and co‑founder, set out to create a tool that would simplify the API testing process."
 postman.com,Postman,Ankit Sobti,Co‑founder,,,0.85,https://postman.com/company/about-postman,"Abhinav recruited two of his former colleagues, Ankit Sobti and Abhijit Kane, to help him create Postman, Inc."
 postman.com,Postman,Abhijit Kane,Co‑founder,,,0.85,https://postman.com/company/about-postman,"Abhinav recruited two of his former colleagues, Ankit Sobti and Abhijit Kane, to help him create Postman, Inc."
-supabase.com,Supabase,Tracy Lane,General Counsel,,,0.85,https://supabase.com/contact-us,"Tracy Lane, General Counsel of Supabase, Inc., serves in that role."
+supabase.com,Supabase,Tracy Lane,General Counsel,,,0.7,https://supabase.com/contact-us,"Attn: Tracy Lane
+General Counsel of Supabase, Inc."
+supabase.com,Supabase,Paul Copplestone,Founder,,,0.82,https://www.wikidata.org/wiki/Q136776342,Paul Copplestone listed as Founder of Supabase on Wikidata (Q136776342).
