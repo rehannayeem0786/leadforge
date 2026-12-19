@@ -34,7 +34,9 @@ def test_pick_company_entity_verifies_official_website() -> None:
     candidates = [{"id": "Q1"}, {"id": "Q2"}]
     entities = {
         "Q1": {"claims": {"P856": [{"mainsnak": {"datavalue": {"value": "https://other.org"}}}]}},
-        "Q2": {"claims": {"P856": [{"mainsnak": {"datavalue": {"value": "https://www.vapi.ai/"}}}]}},
+        "Q2": {
+            "claims": {"P856": [{"mainsnak": {"datavalue": {"value": "https://www.vapi.ai/"}}}]}
+        },
     }
     picked = _pick_company_entity("vapi.ai", candidates, entities)
     assert picked is not None

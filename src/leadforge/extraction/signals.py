@@ -216,9 +216,7 @@ def collect_signals(pages: list[PageContent], extra_html: str = "") -> SiteSigna
                     bucket.append(url)
         path_segments = {seg.lower() for seg in page.url.split("?")[0].split("/")}
         if (
-            page.role == "contact"
-            or "contact" in path_segments
-            or "contact-us" in path_segments
+            page.role == "contact" or "contact" in path_segments or "contact-us" in path_segments
         ) and page.url not in signals.contact_pages:
             signals.contact_pages.append(page.url)
         signals.jsonld_orgs.extend(item for item in page.jsonld if _looks_like_org(item))

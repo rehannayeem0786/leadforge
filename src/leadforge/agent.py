@@ -672,7 +672,9 @@ class Enricher:
             warnings.append(
                 f"{len(evidence) - verified} of {len(evidence)} evidence quotes were not matched verbatim"
             )
-        ver_step = timer.done(f"{verified}/{len(evidence)} quotes verified, confidence {confidence:.2f}")
+        ver_step = timer.done(
+            f"{verified}/{len(evidence)} quotes verified, confidence {confidence:.2f}"
+        )
         self._emit("step", domain=host, **ver_step.model_dump())
 
         profile.company_name = draft.company_name.strip() or host.split(".")[0].capitalize()

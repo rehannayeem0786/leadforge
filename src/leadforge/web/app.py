@@ -110,8 +110,7 @@ def create_app() -> FastAPI:
     async def health() -> dict[str, Any]:
         settings = Settings()
         providers = [
-            {"provider": name, "model": model}
-            for name, model, _, _ in settings.resolve_providers()
+            {"provider": name, "model": model} for name, model, _, _ in settings.resolve_providers()
         ]
         primary = providers[0] if providers else {"provider": "none", "model": "heuristic"}
         search_backend = (
@@ -263,7 +262,11 @@ def create_app() -> FastAPI:
                         if req.offline
                         else [
                             {"provider": c.provider, "model": c.model}
-                            for c in ([enricher.client, *enricher.fallback_clients] if enricher.client else [])
+                            for c in (
+                                [enricher.client, *enricher.fallback_clients]
+                                if enricher.client
+                                else []
+                            )
                         ]
                     )
                     queue.put_nowait(

@@ -52,7 +52,9 @@ class EnrichmentDelta:
     employee_range: str = ""
     founding_year: str = ""
     linkedin_company_url: str | None = None
-    linkedin_updates: dict[str, tuple[str, str]] = field(default_factory=dict)  # name_key -> (url, source)
+    linkedin_updates: dict[str, tuple[str, str]] = field(
+        default_factory=dict
+    )  # name_key -> (url, source)
     new_leaders: list[Leader] = field(default_factory=list)
     sources_used: list[str] = field(default_factory=list)
     notes: list[str] = field(default_factory=list)
@@ -222,13 +224,13 @@ class SearchEnricher:
                             if backend not in delta.sources_used:
                                 delta.sources_used.append(backend)
                     except Exception as exc:  # noqa: BLE001
-                        logger.debug("%s linkedin search failed for %s: %s", backend, leader.name, exc)
+                        logger.debug(
+                            "%s linkedin search failed for %s: %s", backend, leader.name, exc
+                        )
 
         return delta
 
-    async def _search_urls(
-        self, client: httpx.AsyncClient, backend: str, query: str
-    ) -> list[str]:
+    async def _search_urls(self, client: httpx.AsyncClient, backend: str, query: str) -> list[str]:
         if backend == "tavily" and self.settings.tavily_api_key:
             resp = await client.post(
                 TAVILY_API,
@@ -340,7 +342,9 @@ class SearchEnricher:
         for person_id in founder_ids:
             name = labels.get(person_id, "").strip()
             if name:
-                roles_by_person.setdefault(name, []).append("Co-founder" if len(founder_ids) > 1 else "Founder")
+                roles_by_person.setdefault(name, []).append(
+                    "Co-founder" if len(founder_ids) > 1 else "Founder"
+                )
 
         existing_keys = {leader.name.strip().lower() for leader in existing_leaders}
         for name, roles in roles_by_person.items():
@@ -364,7 +368,9 @@ class SearchEnricher:
 
         if filled_items:
             delta.sources_used.append(f"wikidata:{qid}")
-            delta.notes.append(f"enriched via wikidata ({qid}, website-verified): {', '.join(filled_items)}")
+            delta.notes.append(
+                f"enriched via wikidata ({qid}, website-verified): {', '.join(filled_items)}"
+            )
 
     async def _fetch_labels(self, client: httpx.AsyncClient, qids: list[str]) -> dict[str, str]:
         if not qids:
